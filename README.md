@@ -1,6 +1,6 @@
 
 # Beyond Combinations
-### Investigating Visual Generalization to Unseen Attribute–Object Combinations
+### Investigating Visual Generalization to Unseen Attribute–Object Combinations 
 
 ## Overview
 
