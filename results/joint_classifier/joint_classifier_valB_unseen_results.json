@@ -1,0 +1,18 @@
+{
+    "model": "Joint Classifier",
+    "dataset": "valB_unseen",
+    "total_samples": 64830,
+    "shape": {
+        "correct_predictions": 176,
+        "accuracy": 0.0027147925343205307
+    },
+    "color": {
+        "correct_predictions": 64592,
+        "accuracy": 0.9963288600956347
+    },
+    "joint_accuracy": null,
+    "joint_loss": null,
+    "checkpoint": "joint_classifier_stage15_final_backup.pth",
+    "completed_stages": 15,
+    "processed_samples": 455024
+}

@@ -1,0 +1,13 @@
+{
+    "experiment": "Joint Classifier",
+    "checkpoint": "joint_classifier_stage15_final_backup.pth",
+    "completed_stages": 15,
+    "dataset": "valA",
+    "evaluation_date": "2026-12-15T21:39:20.159703",
+    "total_samples": 97900,
+    "correct_predictions": 97456,
+    "incorrect_predictions": 444,
+    "validation_loss": 0.015315111406123311,
+    "validation_accuracy": 0.995464759959142,
+    "validation_accuracy_percentage": 99.5464759959142
+}
