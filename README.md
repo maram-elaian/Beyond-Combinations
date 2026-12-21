@@ -1,44 +1,41 @@
-# Beyond Combinations
-### Investigating Visual Generalization to Unseen Attribute–Object Combinations
+# Beyond Combinations: Investigating Visual Generalization to Unseen Attribute–Object Combinations
 
 ## Overview
 
-Beyond Combinations is a Deep Learning research project investigating visual compositional generalization: the ability of a model to recognize combinations of visual attributes that were not observed together during training.
+**Beyond Combinations** investigates visual compositional generalization: the ability of a model to recognize combinations of visual attributes and objects that were not observed during training.
 
-Using the CLEVR-CoGenT dataset, the project examines how Convolutional Neural Networks (CNNs) learn and represent object attributes, with a particular focus on shape and color.
+The project uses the **CLEVR-CoGenT dataset** to study whether deep learning models can generalize beyond the shape–color associations present in their training data.
 
-The project compares conventional joint classification with factorized multi-task classification and investigates whether explicitly separating structural and chromatic visual information can improve generalization to unseen shape–color combinations.
+The main focus is understanding why models that achieve strong performance on familiar combinations may fail when presented with unseen combinations.
 
-For example, a model may observe red cubes, blue cubes, and blue cylinders during training, then be evaluated on a red cylinder—a combination it has never encountered.
+## Research Motivation
 
-## Research Objectives
+Deep learning models often learn correlations between visual attributes instead of learning representations that generalize independently across attributes.
 
-- Investigate the generalization limitations of conventional visual classification models.
-- Compare joint classification with factorized multi-task classification.
-- Explore separate representations of structural and chromatic visual information.
-- Investigate feature fusion strategies for combining structural and color representations.
-- Evaluate whether disentangling visual characteristics improves recognition of unseen attribute combinations.
-- Analyze model behavior, classification errors, and shortcut learning across seen and unseen combinations.
+For example, a model trained on:
+- Blue cubes
+- Red cylinders
+
+may struggle to recognize a red cube or a blue cylinder, even though it has already encountered both the cube shape and the red color separately.
+
+This project investigates the limitations of conventional classification strategies in this setting.
+
+## Research Hypothesis
+
+Explicit separation of structural and chromatic information at the image-processing level may improve compositional generalization beyond conventional feature factorization at the classification level.
+
+This hypothesis motivates the investigation of alternative visual representations that distinguish object structure from color information.
 
 ## Dataset
 
-**CLEVR-CoGenT (Compositional Generalization Test)**
+The experiments use the **CLEVR-CoGenT dataset**, specifically its two compositional conditions:
 
-CLEVR-CoGenT is a synthetic visual dataset designed to evaluate compositional generalization under controlled changes in object attributes.
+- **Condition A:** Training combinations.
+- **Condition B:** Combinations with reversed cube–cylinder color associations.
 
-The project uses object-level image crops and their corresponding metadata, derived from CLEVR-CoGenT.
+The processed dataset contains RGB object crops resized to **112 × 112 pixels**.
 
-The experimental setup includes:
-
-- **Condition A:** Training and validation samples containing the shape–color combinations observed during training.
-- **Condition B:** Evaluation samples containing selected unseen shape–color combinations.
-
-The dataset includes:
-- Three object shapes: Cube, Cylinder, and Sphere.
-- Eight object colors.
-- Object-level image crops with corresponding metadata and scene annotations.
-
-The processed dataset is organized into the following splits:
+### Dataset Splits
 
 | Split | Scenes | Object Crops |
 |---|---:|---:|
@@ -46,147 +43,176 @@ The processed dataset is organized into the following splits:
 | valA | 15,000 | 97,900 |
 | valB_unseen | 15,000 | 64,830 |
 
-The training condition contains 16 observed shape–color classes. The unseen validation condition contains eight previously unseen cube–color and cylinder–color combinations.
+### Shape–Color Distribution
 
-Dataset source: [CLEVR – Stanford University](https://cs.stanford.edu/people/jcjohns/clevr/)
+The training split contains 16 seen shape–color classes:
 
-## Research Approach
+- Cubes: blue, brown, gray, yellow.
+- Cylinders: cyan, green, purple, red.
+- Spheres: all eight colors.
 
-### Model A – Joint Classifier
+The `valB_unseen` split evaluates the eight unseen cube–color and cylinder–color combinations.
 
-A CNN that predicts each shape–color combination as a separate class.
+## Experimental Setup
 
-The model serves as a baseline for evaluating conventional classification under compositional distribution shifts.
+The project currently investigates two classification approaches.
 
-**Validation result:**
+### 1. Joint Classifier
 
-- valA Joint Accuracy: **99.55%**
+The Joint Classifier predicts the combined shape–color category as a single classification target.
 
-The Joint Classifier's evaluation on valB_unseen has not yet been included in the reported results.
+This approach evaluates whether a model trained on observed combinations can recognize unseen combinations without explicitly separating the attributes.
 
-### Model B – Factorized Multi-Head Classifier
+### 2. Factorized Classifier
 
-A CNN-based multi-task architecture with separate prediction heads:
+The Factorized Classifier uses separate prediction branches for:
 
-- **Shape Head:** Predicts one of three object shapes.
-- **Color Head:** Predicts one of eight object colors.
+- Shape classification.
+- Color classification.
 
-The architecture aims to learn shape and color as separate prediction tasks rather than treating every shape–color combination as an independent class.
+This approach investigates whether predicting attributes independently at the classification level improves generalization to unseen combinations.
 
-**Evaluation Results**
+## Experimental Results
 
-| Metric | valA | valB_unseen |
+### Validation on Seen Combinations (valA)
+
+Both approaches achieved strong performance on the familiar validation distribution.
+
+| Metric | Joint Classifier | Factorized Classifier |
 |---|---:|---:|
-| Shape Accuracy | 95.72% | 1.83% |
-| Color Accuracy | 95.40% | 95.04% |
-| Joint Accuracy | 92.64% | 0.53% |
+| Shape Accuracy | 95.72% | 95.72% |
+| Color Accuracy | 95.40% | 95.40% |
+| Joint Accuracy | 92.64% | 92.64% |
 
-The results show that strong color recognition and good performance on seen combinations do not necessarily translate into successful compositional generalization.
+### Evaluation on Unseen Combinations (valB_unseen)
 
-Despite its factorized prediction heads, the model exhibits a substantial failure in recognizing unseen shapes.
+Both models were evaluated on 64,830 samples containing unseen shape–color combinations.
 
-### Shortcut Learning Analysis
+| Metric | Joint Classifier | Factorized Classifier |
+|---|---:|---:|
+| Shape Accuracy | 0.2715% | 1.8309% |
+| Color Accuracy | 99.6329% | 95.04% |
+| Joint Accuracy | Not available | 0.53% |
 
-An additional diagnostic experiment investigated whether the Factorized Classifier relies on shape–color associations learned from the training distribution.
+The Joint Classifier achieved higher color accuracy, while the Factorized Classifier showed a modest improvement in shape accuracy. However, both models exhibited extremely poor shape generalization to unseen combinations.
 
-On valB_unseen, **94.01% of shape predictions followed the shape associated with the corresponding color in trainA**.
+The Joint Classifier's joint accuracy was not computed in the saved evaluation results, so no direct comparison is reported for this metric.
 
-This behavior indicates a strong reliance on learned color–shape correlations rather than reliable shape recognition for unseen combinations.
+### Factorized Classifier: Shortcut Analysis
 
-The findings highlight an important limitation: separating prediction heads alone does not guarantee disentangled visual representations or compositional generalization.
+An additional diagnostic analysis was conducted to investigate the Factorized Classifier's behavior on unseen combinations.
 
-### Model C – Structural and Chromatic Representation
+The analysis found that:
 
-An exploratory research direction investigating the separation of two complementary types of visual information:
+- Approximately **94.01%** of predictions followed the shape associated with the corresponding color in the training distribution.
+- Shape accuracy on `valB_unseen` remained approximately **1.83%**.
+- The model frequently predicted shapes consistent with the color–shape associations observed during training, rather than the actual unseen combinations.
 
-- **Structural Representation:** Captures object geometry, shape, contours, and spatial structure.
-- **Chromatic Representation:** Captures color-related information and appearance characteristics.
+These observations are consistent with reliance on learned color–shape correlations and suggest that independent classification heads do not necessarily eliminate shortcut behavior.
 
-This direction explores separate feature extraction pathways for structural and chromatic information, followed by feature fusion.
+## Key Findings
 
-It represents a subsequent research direction motivated by the limitations observed in the initial classification experiments.
+The current experiments reveal several important observations:
 
-## Evaluation
+1. Both classifiers perform well on familiar shape–color combinations.
+2. Their shape recognition performance drops dramatically on unseen combinations.
+3. Factorizing shape and color prediction alone does not provide reliable compositional generalization.
+4. The Factorized Classifier exhibits strong color–shape shortcut behavior on unseen samples.
+5. High color accuracy does not necessarily indicate successful recognition of unseen attribute–object combinations.
 
-The project evaluates models using:
-
-- Shape Accuracy
-- Color Accuracy
-- Joint Attribute Accuracy
-- Precision, Recall, and F1-score
-- Confusion Matrices
-- Training and Validation Loss
-- Generalization performance across seen and unseen combinations
-- Color–shape shortcut analysis
-
-## Technologies
-
-- Python
-- PyTorch
-- Torchvision
-- NumPy
-- Pandas
-- PIL
-- Matplotlib
-- Scikit-learn
-- Kaggle Notebooks
-- Git and GitHub
+Together, these findings motivate further investigation into the representation of structural and chromatic information within visual models.
 
 ## Project Structure
 
 ```text
 Beyond-Combinations/
+│
 ├── configs/
+│   └── config.yaml
+│
 ├── notebooks/
 │   ├── 01_data_exploration.ipynb
 │   ├── 02_data_preprocessing.ipynb
 │   ├── 03_joint_classifier.ipynb
 │   └── 04_factorized_classifier.ipynb
+│
 ├── src/
+│   ├── dataset.py
+│   ├── models.py
+│   ├── train.py
+│   └── evaluate.py
+│
 ├── results/
 │   ├── joint_classifier/
-│   ├── factorized_classifier/
-│   ├── figures/
-│   └── metrics/
+│   │   ├── joint_classifier_valA_results.json
+│   │   ├── joint_classifier_valB_unseen_results.json
+│   │   ├── stage_results.json
+│   │   └── stage_results (1).csv
+│   │
+│   └── factorized_classifier/
+│       ├── factorized_counterfactual_results.csv
+│       ├── factorized_counterfactual_results.json
+│       ├── factorized_detailed_metrics.csv
+│       ├── factorized_detailed_metrics.json
+│       ├── factorized_experiment_summary.json
+│       ├── factorized_shape_by_color.csv
+│       ├── factorized_shortcut_analysis.csv
+│       └── factorized_shortcut_summary.json
+│
 ├── reports/
-├── .gitignore
+│
 ├── README.md
-└── requirements.txt
+├── requirements.txt
+└── .gitignore
 ```
 
-## Experimental Results
+## Experimental Environment
 
-The Factorized Classifier evaluation outputs are available in [`results/factorized_classifier/`](results/factorized_classifier/).
+Experiments were conducted using Kaggle with GPU acceleration.
 
-The directory includes:
+| Component | Configuration |
+|---|---|
+| Python | 3.13.16 |
+| PyTorch | 2.11.0+cu130 |
+| Torchvision | 0.26.0+cu130 |
+| NumPy | 2.1.3 |
+| Pandas | 2.3.3 |
+| Scikit-learn | 1.6.1 |
+| GPU | 2 × Tesla T4 |
+| CUDA | Available |
+| Random Seed | 42 |
 
-- `factorized_counterfactual_results.csv` and `.json`
-- `factorized_detailed_metrics.csv` and `.json`
-- `factorized_experiment_summary.json`
-- `factorized_shape_by_color.csv`
-- `factorized_shortcut_analysis.csv`
-- `factorized_shortcut_summary.json`
+## Current Research Direction
 
-These files preserve detailed evaluation metrics, counterfactual analysis, and the observed shortcut-learning behavior.
+The current results indicate that conventional classification-level factorization is insufficient to achieve robust generalization to unseen shape–color combinations.
 
-## Development Status
+The next research direction is to investigate whether explicitly separating structural and chromatic information during image processing or representation learning can reduce dependence on training-set correlations.
 
-The initial experimental phase includes:
+This direction remains under investigation and is not yet presented as a completed experimental contribution.
 
-- Dataset exploration and preprocessing.
-- Joint Classification baseline implementation and evaluation.
-- Factorized Multi-Head Classifier implementation and evaluation.
-- Detailed evaluation on seen and unseen combinations.
-- Counterfactual and color–shape shortcut analysis.
-- Exporting and organizing experimental results.
+## Project Status
 
-The initial experiments reveal that factorized prediction heads alone are insufficient to ensure compositional generalization.
-
-The next research direction is to investigate more explicit structural and chromatic representation learning strategies and evaluate whether they can reduce reliance on spurious attribute correlations.
+- [x] Dataset exploration.
+- [x] Data preprocessing.
+- [x] Joint Classifier implementation and evaluation.
+- [x] Factorized Classifier implementation and evaluation.
+- [x] Evaluation on seen and unseen combinations.
+- [x] Detailed classification metrics.
+- [x] Shape prediction diagnostics.
+- [x] Color–shape shortcut analysis.
+- [x] Experimental results organized in the repository.
+- [ ] Investigate structural–chromatic separation.
+- [ ] Design and evaluate an improved compositional generalization approach.
+- [ ] Consolidate findings into a research paper.
 
 ## Author
 
-**Maram Ashraf Ellain**
-
+**Maram Ashraf**  
 Bachelor of Artificial Intelligence  
 Al-Zaytoonah University of Jordan
+
+GitHub: [maram-elaian](https://github.com/maram-elaian)
+
+---
+
+*Beyond Combinations — Investigating the limits of visual compositional generalization.*
