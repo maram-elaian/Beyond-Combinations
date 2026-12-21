@@ -1,0 +1,17 @@
+{
+    "model": "DualBranchFactorizedModel",
+    "training": {
+        "best_epoch": 1,
+        "best_validation_joint_accuracy": 0.9264044943820224
+    },
+    "counterfactual_analysis": {
+        "experiment": "Controlled Counterfactual Color-Shape Test",
+        "samples_evaluated": 64830,
+        "skipped_samples": 0,
+        "original_shape_accuracy": 0.018309424649082216,
+        "counterfactual_shape_accuracy": 0.8793459817985501,
+        "prediction_flip_rate": 0.8894493290143453,
+        "donor_association_rate": 0.8793459817985501
+    },
+    "results_directory": "/kaggle/working/factorized_results"
+}

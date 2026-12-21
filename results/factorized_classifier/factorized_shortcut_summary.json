@@ -1,0 +1,75 @@
+{
+    "experiment": "Color-Shape Shortcut Analysis",
+    "evaluation_split": "valB_unseen",
+    "total_samples": 64830,
+    "predictions_following_trainA_association": 60946,
+    "overall_shortcut_rate": 0.9400894647539719,
+    "overall_shape_accuracy": 0.018309424649082216,
+    "interpretation": "The Factorized Classifier frequently predicts shapes according to color-shape associations observed in trainA, indicating strong shortcut behavior on unseen combinations.",
+    "per_color_results": [
+        {
+            "color": "yellow",
+            "trainA_associated_shape": "cube",
+            "samples": 8136,
+            "predictions_following_trainA_association": 7807,
+            "shortcut_rate": 0.9595624385447394,
+            "shape_accuracy": 0.0014749262536873156
+        },
+        {
+            "color": "purple",
+            "trainA_associated_shape": "cylinder",
+            "samples": 7997,
+            "predictions_following_trainA_association": 7553,
+            "shortcut_rate": 0.9444791796923846,
+            "shape_accuracy": 0.01538076778792047
+        },
+        {
+            "color": "red",
+            "trainA_associated_shape": "cylinder",
+            "samples": 8184,
+            "predictions_following_trainA_association": 7540,
+            "shortcut_rate": 0.9213098729227761,
+            "shape_accuracy": 0.02541544477028348
+        },
+        {
+            "color": "brown",
+            "trainA_associated_shape": "cube",
+            "samples": 8099,
+            "predictions_following_trainA_association": 7871,
+            "shortcut_rate": 0.9718483763427583,
+            "shape_accuracy": 0.003457216940363008
+        },
+        {
+            "color": "green",
+            "trainA_associated_shape": "cylinder",
+            "samples": 8225,
+            "predictions_following_trainA_association": 7214,
+            "shortcut_rate": 0.8770820668693009,
+            "shape_accuracy": 0.05714285714285714
+        },
+        {
+            "color": "cyan",
+            "trainA_associated_shape": "cylinder",
+            "samples": 8044,
+            "predictions_following_trainA_association": 7364,
+            "shortcut_rate": 0.9154649428145202,
+            "shape_accuracy": 0.024490303331675782
+        },
+        {
+            "color": "gray",
+            "trainA_associated_shape": "cube",
+            "samples": 8071,
+            "predictions_following_trainA_association": 7740,
+            "shortcut_rate": 0.9589889728658159,
+            "shape_accuracy": 0.013629042250030974
+        },
+        {
+            "color": "blue",
+            "trainA_associated_shape": "cube",
+            "samples": 8074,
+            "predictions_following_trainA_association": 7857,
+            "shortcut_rate": 0.973123606638593,
+            "shape_accuracy": 0.004830319544216002
+        }
+    ]
+}
