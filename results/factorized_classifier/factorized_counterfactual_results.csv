@@ -1,0 +1,2 @@
+experiment,samples_evaluated,skipped_samples,original_shape_accuracy,counterfactual_shape_accuracy,prediction_flip_rate,donor_association_rate
+Controlled Counterfactual Color-Shape Test,64830,0,0.018309424649082216,0.8793459817985501,0.8894493290143453,0.8793459817985501
